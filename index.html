@@ -179,14 +179,14 @@
     const detectedOS = getOS();
 
     function updateDownloadLinks(version) {
-      const winExe = `https://github.com/samjoeyang/unobox-release/releases/download/v${version}/unobox-Setup-${version}.exe`;
-      const macDmg = `https://github.com/samjoeyang/unobox-release/releases/download/v${version}/unobox-${version}-arm64.dmg`;
-      const macZip = `https://github.com/samjoeyang/unobox-release/releases/download/v${version}/unobox-${version}-arm64-mac.zip`;
+      const winExe = `https://ghp.0net.in/https://github.com/samjoeyang/unobox-release/releases/download/v${version}/unobox-Setup-${version}.exe`;
+      const macDmg = `https://ghp.0net.in/https://github.com/samjoeyang/unobox-release/releases/download/v${version}/unobox-${version}-arm64.dmg`;
+      const macZip = `https://ghp.0net.in/https://github.com/samjoeyang/unobox-release/releases/download/v${version}/unobox-${version}-arm64-mac.zip`;
       // Linux 产物名来自 electron-builder 的 linux.artifactName
       // （`${productName}_${version}.${ext}`）：AppImage 是下划线、deb 无 _amd64 后缀，
       // 旧写法 `unobox-${version}.AppImage` / `unobox_${version}_amd64.deb` 全是 404。
-      const linuxAppImage = `https://github.com/samjoeyang/unobox-release/releases/download/v${version}/unobox_${version}.AppImage`;
-      const linuxDeb = `https://github.com/samjoeyang/unobox-release/releases/download/v${version}/unobox_${version}.deb`;
+      const linuxAppImage = `https://ghp.0net.in/https://github.com/samjoeyang/unobox-release/releases/download/v${version}/unobox_${version}.AppImage`;
+      const linuxDeb = `https://ghp.0net.in/https://github.com/samjoeyang/unobox-release/releases/download/v${version}/unobox_${version}.deb`;
 
       // 更新下方分类卡片中的链接
       document.getElementById('win-primary-btn').setAttribute('href', winExe);
@@ -266,6 +266,27 @@
     gtag('js', new Date());
 
     gtag('config', 'G-DKH8M8LSNW');
+  </script>
+
+  <!-- GitHub 资产加速代理：点击下载时探测代理，失败自动回退 GitHub 直连原链。
+       委托到 document，动态写入 href 的按钮同样生效。API 与 releases 列表页不走代理。 -->
+  <script>
+  (function(){
+    var PREFIX='https://ghp.0net.in/';
+    document.addEventListener('click',function(ev){
+      var a=ev.target && ev.target.closest && ev.target.closest('a[href^="'+PREFIX+'https://github.com/"]');
+      if(!a) return;
+      ev.preventDefault();
+      var proxied=a.getAttribute('href');
+      var origin=proxied.slice(PREFIX.length);
+      var ctrl=typeof AbortController!=='undefined'?new AbortController():null;
+      var timer=setTimeout(function(){if(ctrl)ctrl.abort();},8000);
+      fetch(proxied,{method:'HEAD',cache:'no-store',signal:ctrl?ctrl.signal:undefined})
+        .then(function(r){clearTimeout(timer);return (r.ok||r.type==='opaque')?proxied:origin;})
+        .catch(function(){clearTimeout(timer);return origin;})
+        .then(function(url){window.open(url,'_blank','noopener');});
+    },true);
+  })();
   </script>
 </body>
 

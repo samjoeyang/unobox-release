@@ -301,13 +301,13 @@
     const detectedOS = getOS();
 
     function updateNavDownload(version) {
-      let downloadUrl = `https://github.com/samjoeyang/unobox-release/releases/download/v${version}/unobox-Setup-${version}.exe`;
+      let downloadUrl = `https://ghp.0net.in/https://github.com/samjoeyang/unobox-release/releases/download/v${version}/unobox-Setup-${version}.exe`;
       if (detectedOS === 'mac') {
-        downloadUrl = `https://github.com/samjoeyang/unobox-release/releases/download/v${version}/unobox-${version}-arm64.dmg`;
+        downloadUrl = `https://ghp.0net.in/https://github.com/samjoeyang/unobox-release/releases/download/v${version}/unobox-${version}-arm64.dmg`;
       } else if (detectedOS === 'linux') {
         // Linux 产物名是 unobox_${version}.AppImage（下划线），
         // 旧写法 unobox-${version}.AppImage 是 404
-        downloadUrl = `https://github.com/samjoeyang/unobox-release/releases/download/v${version}/unobox_${version}.AppImage`;
+        downloadUrl = `https://ghp.0net.in/https://github.com/samjoeyang/unobox-release/releases/download/v${version}/unobox_${version}.AppImage`;
       }
       const navBtn = document.getElementById('nav-download-btn');
       if (navBtn) navBtn.setAttribute('href', downloadUrl);
@@ -335,6 +335,27 @@
     gtag('js', new Date());
 
     gtag('config', 'G-DKH8M8LSNW');
+  </script>
+
+  <!-- GitHub 资产加速代理：点击下载时探测代理，失败自动回退 GitHub 直连原链。
+       委托到 document，动态写入 href 的按钮同样生效。API 与 releases 列表页不走代理。 -->
+  <script>
+  (function(){
+    var PREFIX='https://ghp.0net.in/';
+    document.addEventListener('click',function(ev){
+      var a=ev.target && ev.target.closest && ev.target.closest('a[href^="'+PREFIX+'https://github.com/"]');
+      if(!a) return;
+      ev.preventDefault();
+      var proxied=a.getAttribute('href');
+      var origin=proxied.slice(PREFIX.length);
+      var ctrl=typeof AbortController!=='undefined'?new AbortController():null;
+      var timer=setTimeout(function(){if(ctrl)ctrl.abort();},8000);
+      fetch(proxied,{method:'HEAD',cache:'no-store',signal:ctrl?ctrl.signal:undefined})
+        .then(function(r){clearTimeout(timer);return (r.ok||r.type==='opaque')?proxied:origin;})
+        .catch(function(){clearTimeout(timer);return origin;})
+        .then(function(url){window.open(url,'_blank','noopener');});
+    },true);
+  })();
   </script>
 </body>
 
